@@ -46,6 +46,11 @@ body{
           data-view="dashboard">Inicio</button>
         <button class="btn tab" type="button" data-view="settings">⚙️
           Ajustes</button>
+        <button class="btn tab" type="button"
+          onclick="window.location.href='https://fortissicutleo.com/index.html'">
+          ← Volver
+        </button>
+
       </nav>
       <div id="dashboardView">
         <section class="hero"><div><p> 🗓️ Cada hábito completado suma lo
@@ -129,8 +134,11 @@ body{
           </strong></div>
       </div>
       <section id="settingsView" class="panel" hidden>
-        <div class="head"><h3>⚙️ Ajustes de apariencia y contenido</h3><span
-            class="muted">Se guarda en este dispositivo</span></div>
+        <div class="head"><h3>⚙️ Ajustes de apariencia y contenido</h3><button
+            class="btn primary" id="backToHome" type="button">←
+            Volver</button></div>
+        <p class="muted" style="margin:0 0 14px">Los cambios se guardan en este
+          dispositivo y navegador.</p>
         <section class="settings-block">
           <h4>🎨 Fondo de la aplicación</h4>
           <div class="formrow">
@@ -269,13 +277,21 @@ function normalizeDb(){
 normalizeDb();
 function save(){
   const serialized=JSON.stringify(db);
-  // Guardar primero el conjunto completo y después los hábitos por separado.
-  localStorage.setItem(KEY,serialized);
-  localStorage.setItem(HABITS_KEY,JSON.stringify(db.habits||[]));
-  // Verificación inmediata para detectar bloqueos o fallos de almacenamiento.
-  const verified=JSON.parse(localStorage.getItem(HABITS_KEY)||"null");
-  if(!Array.isArray(verified)||verified.length!==(db.habits||[]).length){
-    throw new Error("No se pudo verificar el guardado de los botones en este navegador.");
+  const habitsSerialized=JSON.stringify(db.habits||[]);
+  // Guardado redundante: el estado completo y la lista de botones por separado.
+  try{
+    localStorage.setItem(KEY,serialized);
+    localStorage.setItem(HABITS_KEY,habitsSerialized);
+    // Verificación de lectura: evita mostrar un guardado que el navegador no confirmó.
+    const mainCheck=JSON.parse(localStorage.getItem(KEY)||"null");
+    const habitsCheck=JSON.parse(localStorage.getItem(HABITS_KEY)||"null");
+    if(!mainCheck||!Array.isArray(habitsCheck)||habitsCheck.length!==(db.habits||[]).length){
+      throw new Error("El navegador no ha confirmado el guardado.");
+    }
+    localStorage.setItem(KEY+"_savedAt",String(Date.now()));
+  }catch(error){
+    console.error("Error guardando la aplicación:",error);
+    throw new Error("No se pudo guardar en este navegador. Comprueba que no estás en modo privado y que has abierto la aplicación desde su dirección HTTPS.");
   }
 }
 try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(HABITS_KEY,JSON.stringify(db.habits||[]));}catch(e){console.warn("No se pudieron inicializar los datos guardados:",e)}
@@ -413,7 +429,7 @@ document.getElementById("habitForm").onsubmit=e=>{
     render();
   }catch(error){
     console.error(error);
-    alert("No se han podido guardar los botones. Comprueba que el navegador permite el almacenamiento local y que no está lleno.");
+    alert(error.message||"No se han podido guardar los botones. Comprueba que el navegador permite el almacenamiento local.");
   }
 };
 document.getElementById("cancelHabitEdit").onclick=resetHabitForm;
@@ -494,6 +510,30 @@ document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b===button));
   if(settings){renderQuoteAdmin();syncAppearanceControls()}
 }));
+// Botón Volver de Ajustes: regresa al panel principal.
+document.getElementById("backToHome").addEventListener("click",()=>{
+  document.getElementById("settingsView").hidden=true;
+  document.getElementById("dashboardView").hidden=false;
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view==="dashboard"));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+// En móviles, al volver a la pestaña o reabrir la página, recupera los botones guardados.
+function refreshSavedHabits(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(HABITS_KEY)||"null");
+    if(Array.isArray(saved)){
+      const current=JSON.stringify(db.habits||[]);
+      if(JSON.stringify(saved)!==current){
+        db.habits=saved.map((h,i)=>({id:String(h.id||"habit-"+i),emoji:String(h.emoji||"⭐"),name:String(h.name||"Hábito"),createdOn:String(h.createdOn||"1970-01-01")}));
+        normalizeDb();render();
+      }
+    }
+  }catch(error){console.warn("No se pudieron actualizar los botones guardados:",error)}
+}
+window.addEventListener("pageshow",refreshSavedHabits);
+window.addEventListener("focus",refreshSavedHabits);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSavedHabits()});
+window.addEventListener("storage",event=>{if(event.key===HABITS_KEY||event.key===KEY)refreshSavedHabits()});
 
 function backgroundCss(settings){
   if(settings.backgroundMode==="gradient"){
