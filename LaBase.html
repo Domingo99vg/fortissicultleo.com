@@ -46,11 +46,6 @@ body{
           data-view="dashboard">Inicio</button>
         <button class="btn tab" type="button" data-view="settings">⚙️
           Ajustes</button>
-        <button class="btn tab" type="button"
-          onclick="window.location.href='https://fortissicutleo.com/index.html'">
-          ← Volver
-        </button>
-
       </nav>
       <div id="dashboardView">
         <section class="hero"><div><p> 🗓️ Cada hábito completado suma lo
@@ -134,11 +129,8 @@ body{
           </strong></div>
       </div>
       <section id="settingsView" class="panel" hidden>
-        <div class="head"><h3>⚙️ Ajustes de apariencia y contenido</h3><button
-            class="btn primary" id="backToHome" type="button">←
-            Volver</button></div>
-        <p class="muted" style="margin:0 0 14px">Los cambios se guardan en este
-          dispositivo y navegador.</p>
+        <div class="head"><h3>⚙️ Ajustes de apariencia y contenido</h3><button class="btn tab" id="backToHome" type="button" onclick="window.location.href='https://fortissicutleo.com/index.html'">← Volver</button></div>
+        <p class="muted" style="margin:0 0 14px">Los cambios se guardan en este dispositivo y navegador.</p>
         <section class="settings-block">
           <h4>🎨 Fondo de la aplicación</h4>
           <div class="formrow">
@@ -510,13 +502,8 @@ document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b===button));
   if(settings){renderQuoteAdmin();syncAppearanceControls()}
 }));
-// Botón Volver de Ajustes: regresa al panel principal.
-document.getElementById("backToHome").addEventListener("click",()=>{
-  document.getElementById("settingsView").hidden=true;
-  document.getElementById("dashboardView").hidden=false;
-  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view==="dashboard"));
-  window.scrollTo({top:0,behavior:"smooth"});
-});
+// El botón Volver navega a la página principal del sitio.
+// La navegación también funciona en móviles y no depende de data-view ni de src.
 // En móviles, al volver a la pestaña o reabrir la página, recupera los botones guardados.
 function refreshSavedHabits(){
   try{
