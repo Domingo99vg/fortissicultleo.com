@@ -339,7 +339,7 @@ function renderActivities(){
   document.getElementById("activities").innerHTML=db.habits.map(h=>{
     const isDone=done.includes(h.id),recovery=recoveryState(h,k);
     const times=weeklyCount(h.id,weekStart);
-    const mark=` <span class="streak">${times}º</span>`;
+    const mark=times>0?` <span class="streak">${times}º</span>`:"";
     return `<button type="button" class="activity ${isDone?"done":""} ${recovery.needed?"overdue":""}" data-habit="${escapeHtml(h.id)}" title="${recovery.needed?"Actividad pendiente de recuperar esta semana":""}"><span class="emoji">${escapeHtml(h.emoji)}</span><span>${escapeHtml(h.name)}${mark}</span></button>`;
   }).join("");
   document.querySelectorAll(".activity").forEach(b=>b.onclick=()=>{
