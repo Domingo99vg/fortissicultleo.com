@@ -226,52 +226,43 @@ let db=read(),selected=keyDate(new Date()),monthMode=false,weekOffset=0,timerId=
 function makeId(prefix="habit"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7)}
 function normalizeDb(){
   if(!db||typeof db!=="object")db={};
-  if(!db.days||typeof db.days!=="object")db.days={};
+  if(!db.days||typeof db.days!=="object"||Array.isArray(db.days))db.days={};
   if(!Array.isArray(db.challenges))db.challenges=[];
-  if(!Array.isArray(db.habits)){
-    db.habits=DEFAULT_HABITS.map(([emoji,name],i)=>({id:"default-"+i,emoji,name,createdOn:"1970-01-01"}));
-    Object.values(db.days).forEach(day=>{
-      if(!Array.isArray(day.done))day.done=[];
-      day.done=day.done.map(value=>Number.isInteger(value)?db.habits[value]?.id:value).filter(Boolean);
-    });
-  }else{
-    db.habits=db.habits.map((h,i)=>({id:String(h.id||"habit-"+i),emoji:String(h.emoji||"⭐"),name:String(h.name||"Hábito"),createdOn:String(h.createdOn||"1970-01-01")}));
-    // If the stored list is the previous built-in set, replace those defaults with the requested eight.
-    const oldBuiltIns=new Set(["Fuerza","Normativa","Tiro en seco","Estudio","Lectura","Cursos","Programación","Idiomas","OSINT","Comunicación no verbal","BJJ","Kickboxing","Carrera","Meditación","Sanidad táctica","Proyectos","Familia","Escalada / rápel","Apnea","Ocio"]);
-    const isLegacyBuiltIn=h=>oldBuiltIns.has(h.name)||h.name==="Estirar"||h.name==="Rezar";
-    const hadLegacy=db.habits.some(isLegacyBuiltIn);
-    if(hadLegacy){
-      const custom=db.habits.filter(h=>!isLegacyBuiltIn(h));
-      const priorIds=new Set(db.habits.filter(isLegacyBuiltIn).map(h=>h.id));
-      const defaults=DEFAULT_HABITS.map(([emoji,name],i)=>({id:"default-"+i,emoji,name,createdOn:"1970-01-01"}));
-      db.habits=[...defaults,...custom];
-      Object.values(db.days).forEach(day=>{
-        if(!Array.isArray(day.done))day.done=[];
-        day.done=day.done.filter(id=>!priorIds.has(id));
-      });
+
+  // Mantener todos los botones guardados. Las versiones anteriores eliminaban
+  // actividades consideradas "antiguas" y sus marcas rojas al actualizar.
+  const storedHabits=Array.isArray(db.habits)?db.habits:[];
+  db.habits=storedHabits.map((h,i)=>({
+    id:String(h&&h.id?h.id:"habit-"+i),
+    emoji:String(h&&h.emoji?h.emoji:"⭐"),
+    name:String(h&&h.name?h.name:"Hábito"),
+    createdOn:String(h&&h.createdOn?h.createdOn:"1970-01-01")
+  }));
+
+  // Asegurar que existen los ocho botones base sin reemplazar los existentes.
+  // Si ya existe uno con ese nombre, conservamos su ID para no perder su progreso.
+  const names=new Set(db.habits.map(h=>h.name.trim().toLocaleLowerCase('es')));
+  DEFAULT_HABITS.forEach(([emoji,name],i)=>{
+    const normalized=name.trim().toLocaleLowerCase('es');
+    if(!names.has(normalized)){
+      db.habits.push({id:"default-"+i,emoji,name,createdOn:"1970-01-01"});
+      names.add(normalized);
     }
-    // Elimina duplicados por nombre (ignorando mayúsculas y espacios) y conserva
-    // el primer botón. Si un duplicado estaba marcado en días anteriores,
-    // su estado se transfiere al botón conservado.
-    const canonicalByName=new Map(), idReplacement=new Map(), uniqueHabits=[];
-    db.habits.forEach(h=>{
-      const key=h.name.trim().toLocaleLowerCase('es');
-      if(canonicalByName.has(key)) idReplacement.set(h.id,canonicalByName.get(key));
-      else { canonicalByName.set(key,h.id); uniqueHabits.push(h); }
-    });
-    if(uniqueHabits.length!==db.habits.length){
-      db.habits=uniqueHabits;
-      Object.values(db.days).forEach(day=>{
-        if(!Array.isArray(day.done))day.done=[];
-        day.done=[...new Set(day.done.map(id=>idReplacement.get(String(id))||String(id)))];
-      });
-    }
-    const valid=new Set(db.habits.map(h=>h.id));
-    Object.values(db.days).forEach(day=>{
-      if(!Array.isArray(day.done))day.done=[];
-      day.done=day.done.map(value=>Number.isInteger(value)?db.habits[value]?.id:String(value)).filter(id=>valid.has(id));
-    });
-  }
+  });
+
+  // No deduplicar por nombre: dos botones distintos pueden tener el mismo texto.
+  // Convertir los antiguos registros numéricos a IDs y conservar las marcas válidas.
+  const validIds=new Set(db.habits.map(h=>h.id));
+  Object.entries(db.days).forEach(([dayKey,day])=>{
+    if(!day||typeof day!=="object")db.days[dayKey]={done:[]};
+    const record=db.days[dayKey];
+    if(!Array.isArray(record.done))record.done=[];
+    record.done=[...new Set(record.done.map(value=>{
+      if(Number.isInteger(value))return db.habits[value]?.id||null;
+      return String(value);
+    }).filter(id=>id&&validIds.has(id)))];
+  });
+
   if(!Array.isArray(db.quotes))db.quotes=DEFAULT_QUOTES.map(q=>({id:makeId("quote"),text:q[0],source:q[1]}));
   db.quotes=db.quotes.map((q,i)=>({id:String(q.id||"quote-"+i),text:String(q.text||""),source:String(q.source||"") })).filter(q=>q.text.trim());
   if(!db.settings||typeof db.settings!=="object")db.settings={backgroundMode:"solid",backgroundColor:"#bbbbbb",gradientColor:"#102b49",gradientAngle:"135deg"};
@@ -280,22 +271,16 @@ function normalizeDb(){
   db.pomodoroStats.rounds=Math.max(0,Number(db.pomodoroStats.rounds)||0);
   db.pomodoroStats.totalSeconds=Math.max(0,Number(db.pomodoroStats.totalSeconds)||0);
 }
-normalizeDb();
 function save(){
   try{
     const serialized=JSON.stringify(db);
-    if(!serialized || serialized==="{}")throw new Error("Los datos no son válidos.");
-    const previous=localStorage.getItem(KEY);
-    if(previous){
-      const validPrevious=safeParse(previous);
-      if(validPrevious && typeof validPrevious==="object"){
-        try{localStorage.setItem(BACKUP_KEY,previous)}catch(e){console.warn("No se pudo actualizar la copia secundaria:",e)}
-      }
-    }
+    if(!serialized||serialized==="{}")throw new Error("Los datos no son válidos.");
+    // Guardar primero la base principal y verificarla. Después actualizar la
+    // copia de seguridad con el mismo estado ya confirmado.
     localStorage.setItem(KEY,serialized);
     if(localStorage.getItem(KEY)!==serialized)throw new Error("Falló la verificación del guardado.");
-    // Clave secundaria por compatibilidad con versiones anteriores.
-    try{localStorage.setItem(HABITS_KEY,JSON.stringify(db.habits||[]))}catch(e){console.warn("La base principal está guardada; no se pudo actualizar la clave antigua de hábitos.",e)}
+    try{localStorage.setItem(BACKUP_KEY,serialized)}catch(e){console.warn("La base principal está guardada; no se pudo actualizar la copia secundaria:",e)}
+    try{localStorage.setItem(HABITS_KEY,JSON.stringify(db.habits||[]))}catch(e){console.warn("No se pudo actualizar la clave secundaria de botones:",e)}
     try{localStorage.setItem(KEY+"_savedAt",String(Date.now()))}catch(e){}
     const status=document.getElementById("saveStatus");
     if(status)status.textContent="Guardado correctamente";
