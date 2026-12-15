@@ -23,7 +23,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{background:#0b192a;border:1px solid var(--line);border-radius:12px;padding:10px 5px;text-align:center;min-height:84px;cursor:pointer}.day.selected{border:2px solid var(--blue);background:#102b47}.day .dow{font-size:11px;color:var(--muted)}.day .num{font-size:18px;font-weight:800;margin:3px}.day .score{font-size:12px;color:var(--cyan)}.day.today .num{color:var(--blue)}
 .chart{height:170px;display:flex;align-items:end;gap:10px;padding:12px 3px 0;border-bottom:1px solid var(--line)}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0}.bar{width:min(100%,36px);min-height:3px;background:linear-gradient(0deg,#236db1,#62d2f3);border-radius:7px 7px 2px 2px;transition:height .25s}.barval{font-size:10px;color:var(--muted)}.barlabel{font-size:11px;color:var(--muted)}
 .activities{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.activity{background:#102139;border:1px solid #1f3a58;border-radius:12px;padding:10px 7px;display:flex;align-items:center;gap:8px;text-align:left;color:var(--text);min-height:55px}.activity .emoji{font-size:22px}.activity span:last-child{font-size:12px;font-weight:650}.activity.done{background:#123a46;border-color:#3ba9bc;box-shadow:inset 0 0 0 1px #3ba9bc}.activity.done:after{content:"✓";margin-left:auto;color:var(--green);font-weight:900}.activity.overdue{background:#421d2a;border-color:#e35b69;box-shadow:inset 0 0 0 1px #e35b69}.activity.overdue.done{background:#512331;border-color:#e35b69}.activity .recovery-mark{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:6px;background:#71313d;color:#ffd9df;font-size:10px;font-weight:800;white-space:nowrap}.activity .streak{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:6px;background:#1b4c70;color:#8edcff;font-size:10px;font-weight:800;white-space:nowrap}.challenge-list{max-height:300px;overflow-y:auto;padding-right:4px}.item.completed{opacity:.62;background:#0b192a}.item.completed .challenge-name{text-decoration:line-through;color:var(--muted)}.challenge-check{accent-color:#57d6ad;width:17px;height:17px;flex:0 0 auto}.challenge-main{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.challenge-name{overflow-wrap:anywhere}.admin-habit{display:flex;align-items:center;gap:8px}.admin-habit .admin-name{flex:1;min-width:0}.admin-habit button{font-size:12px;padding:6px 9px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formrow{display:flex;gap:8px;flex-wrap:wrap}.field{background:#081526;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;min-width:0}.field.grow{flex:1}.list{display:grid;gap:7px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#102139;border:1px solid var(--line);padding:10px;border-radius:11px}.item small{color:var(--muted);display:block}.item button{background:transparent;border:0;color:var(--muted);font-size:16px}.quote{font-size:16px;line-height:1.55;color:#d9eaff}.quote small{display:block;color:var(--cyan);margin-top:8px}.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.clock{font-size:34px;font-variant-numeric:tabular-nums;font-weight:800;color:var(--cyan)}.timer input{width:75px}.timer-stats{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 12px;background:#0a192a;border:1px solid var(--line);border-radius:11px}.timer-stat strong{display:block;color:var(--cyan);font-size:19px;font-variant-numeric:tabular-nums}.timer-stat span{font-size:11px;color:var(--muted)}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formrow{display:flex;gap:8px;flex-wrap:wrap}.field{background:#081526;border:1px solid var(--line);color:var(--text);padding:10px;border-radius:10px;min-width:0}.field.grow{flex:1}#globalNotes{display:block;width:100%;max-width:100%;min-width:100%;box-sizing:border-box;resize:vertical}.list{display:grid;gap:7px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#102139;border:1px solid var(--line);padding:10px;border-radius:11px}.item small{color:var(--muted);display:block}.item button{background:transparent;border:0;color:var(--muted);font-size:16px}.quote{font-size:16px;line-height:1.55;color:#d9eaff}.quote small{display:block;color:var(--cyan);margin-top:8px}.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.clock{font-size:34px;font-variant-numeric:tabular-nums;font-weight:800;color:var(--cyan)}.timer input{width:75px}.timer-stats{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 12px;background:#0a192a;border:1px solid var(--line);border-radius:11px}.timer-stat strong{display:block;color:var(--cyan);font-size:19px;font-variant-numeric:tabular-nums}.timer-stat span{font-size:11px;color:var(--muted)}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:8px}
 .app-nav{margin:0 0 16px}.settings-block{padding:4px 0}.settings-block h4{margin:0 0 12px;font-size:15px}.setting-field{display:grid;gap:6px;color:var(--muted);font-size:12px}.color-field{width:76px;height:42px;padding:4px}.settings-preview{height:90px;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px;display:flex;align-items:end;color:#fff;text-shadow:0 1px 4px #000;font-weight:700}.divider-settings{height:1px;background:var(--line);margin:18px 0}.quote-editor{display:grid;gap:8px}.quote-editor textarea{width:100%;resize:vertical}.quote-editor input{width:100%}.quote-admin{align-items:flex-start}.quote-admin .quote-admin-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.quote-admin .quote-admin-actions{display:flex;gap:5px;flex-wrap:wrap}.quote-admin button{font-size:12px;padding:6px 9px}.quote-select{accent-color:#57d6ad;width:17px;height:17px;flex:0 0 auto}.quote-admin{align-items:center}.app-nav .active{background:#1c5f96;border-color:#398bd0}
 
 body{
@@ -119,6 +119,11 @@ body{
                   ENFOQUE</span></div><button class="btn" id="resetTimerStats"
                 type="button">Poner estadísticas a
                 cero</button></div></section></div>
+        <section class="panel"><div class="head"><h3>📝 Notas y avisos</h3><span
+              class="muted">Comunes a todos los días</span></div><textarea
+            class="field" id="globalNotes" rows="5"
+            placeholder="Escribe aquí avisos, recordatorios o cosas importantes que debas tener presentes..."></textarea><div
+            class="muted" style="margin-top:7px">Estas notas son las mismas aunque cambies de día y se guardan automáticamente.</div></section>
         <section class="panel"><div class="head"><h3>🏛️ Reflexión del
               día</h3><button class="btn" id="newQuote">Otra frase
               ↻</button></div><div class="quote" id="quote"></div></section>
@@ -232,6 +237,7 @@ function normalizeDb(){
   if(!db||typeof db!=="object")db={};
   if(!db.days||typeof db.days!=="object"||Array.isArray(db.days))db.days={};
   if(!Array.isArray(db.challenges))db.challenges=[];
+  if(typeof db.notes!=="string")db.notes="";
 
   // Mantener todos los botones guardados. Las versiones anteriores eliminaban
   // actividades consideradas "antiguas" y sus marcas rojas al actualizar.
@@ -296,7 +302,13 @@ function save(){
     throw new Error("No se han podido guardar los cambios. No borres los datos del navegador. Comprueba el espacio disponible y que estás usando la misma dirección HTTPS.");
   }
 }
-function keyDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+const globalNotes=document.getElementById("globalNotes");
+globalNotes.value=db.notes||"";
+globalNotes.addEventListener("input",()=>{
+  db.notes=globalNotes.value;
+  save();
+});
+function keyDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate())].join("-")}
 function fromKey(k){let [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
 function label(d,opt={weekday:"short",day:"numeric"}){return new Intl.DateTimeFormat("es-ES",opt).format(d)}
 function dayData(k){if(!db.days[k])db.days[k]={done:[]};return db.days[k]}
@@ -320,23 +332,14 @@ function render(){document.getElementById("todayLabel").textContent=label(new Da
 function renderWeek(){let start=startOfWeek(new Date());start.setDate(start.getDate()+weekOffset*7);let days=Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(d.getDate()+i);return d});document.getElementById("week").innerHTML=days.map(d=>{let k=keyDate(d);return `<div class="day ${k===selected?"selected":""} ${k===keyDate(new Date())?"today":""}" data-day="${k}"><div class="dow">${label(d,{weekday:"short"})}</div><div class="num">${d.getDate()}</div><div class="score">${count(k)}/${db.habits.length}</div></div>`}).join("");document.querySelectorAll(".day").forEach(el=>el.onclick=()=>{selected=el.dataset.day;renderActivities();renderWeek()});renderChart()}
 function renderChart(){let dates=[];if(monthMode){let d=fromKey(selected),first=new Date(d.getFullYear(),d.getMonth(),1),last=new Date(d.getFullYear(),d.getMonth()+1,0);for(let x=new Date(first);x<=last;x.setDate(x.getDate()+1))dates.push(new Date(x));document.getElementById("chartTitle").textContent="📈 Evolución mensual · "+label(d,{month:"long",year:"numeric"});document.getElementById("toggleMonth").textContent="Ver semana"}else{let s=startOfWeek(fromKey(selected));for(let i=0;i<7;i++){let x=new Date(s);x.setDate(x.getDate()+i);dates.push(x)}document.getElementById("chartTitle").textContent="📈 Evolución semanal";document.getElementById("toggleMonth").textContent="Ver mes completo"}
 let max=Math.max(5,...dates.map(d=>count(keyDate(d))));document.getElementById("chart").innerHTML=dates.map(d=>{let n=count(keyDate(d)),h=Math.max(2,n/max*125);return `<div class="barcol"><div class="barval">${n}</div><div class="bar" style="height:${h}px"></div><div class="barlabel">${monthMode?d.getDate():label(d,{weekday:"short"})}</div></div>`}).join("");let total=dates.reduce((a,d)=>a+count(keyDate(d)),0);document.getElementById("periodTotal").textContent=`Total del periodo: ${total} hábitos completados · Media: ${(total/dates.length).toFixed(1)} al día`}
-function streakFor(habitId, dayKey){
-  let streak=0,d=fromKey(dayKey);
-  while((db.days[keyDate(d)]?.done||[]).includes(habitId)){
-    streak++;d.setDate(d.getDate()-1);
-  }
-  return streak;
-}
 function renderActivities(){
   const d=fromKey(selected),k=selected,done=dayData(k).done;
+  const weekStart=startOfWeek(d);
   document.getElementById("dayTitle").textContent="✅ Hábitos · "+label(d,{weekday:"long",day:"numeric",month:"long"});
   document.getElementById("activities").innerHTML=db.habits.map(h=>{
     const isDone=done.includes(h.id),recovery=recoveryState(h,k);
-    // La racha se calcula por días consecutivos y no depende del color/estado de recuperación.
-    const streak=isDone?streakFor(h.id,k):0;
-    const mark=isDone&&streak>=2
-      ?` <span class="streak">${streak}º</span>`
-      :(recovery.needed&&recovery.count===1?` <span class="recovery-mark">1º</span>`:"");
+    const times=weeklyCount(h.id,weekStart);
+    const mark=` <span class="streak">${times}º</span>`;
     return `<button type="button" class="activity ${isDone?"done":""} ${recovery.needed?"overdue":""}" data-habit="${escapeHtml(h.id)}" title="${recovery.needed?"Actividad pendiente de recuperar esta semana":""}"><span class="emoji">${escapeHtml(h.emoji)}</span><span>${escapeHtml(h.name)}${mark}</span></button>`;
   }).join("");
   document.querySelectorAll(".activity").forEach(b=>b.onclick=()=>{
@@ -506,8 +509,8 @@ document.getElementById("resetTimerStats").onclick=()=>{
 };
 document.getElementById("export").onclick=()=>{let a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=url;a.download="tiro-evolucion-copia.json";a.click();URL.revokeObjectURL(url)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
-document.getElementById("importFile").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.days||!Array.isArray(x.challenges))throw 0;db=x;normalizeDb();save();render()}catch{alert("El archivo no es una copia válida de TIRO.")}e.target.value=""};
-document.getElementById("reset").onclick=()=>{if(confirm("¿Borrar todo el progreso y los retos guardados? Esta acción no se puede deshacer.")){db={days:{},challenges:[],habits:DEFAULT_HABITS.map(([emoji,name],i)=>({id:"default-"+i,emoji,name,createdOn:"1970-01-01"})),quotes:DEFAULT_QUOTES.map(q=>({id:makeId("quote"),text:q[0],source:q[1]})),settings:{backgroundMode:"solid",backgroundColor:"#bbbbbb",gradientColor:"#102b49",gradientAngle:"135deg"},pomodoroStats:{rounds:0,totalSeconds:0}};save();selected=keyDate(new Date());weekOffset=0;render()}};
+document.getElementById("importFile").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.days||!Array.isArray(x.challenges))throw 0;db=x;normalizeDb();globalNotes.value=db.notes||"";save();render()}catch{alert("El archivo no es una copia válida de TIRO.")}e.target.value=""};
+document.getElementById("reset").onclick=()=>{if(confirm("¿Borrar todo el progreso y los retos guardados? Esta acción no se puede deshacer.")){db={days:{},challenges:[],habits:DEFAULT_HABITS.map(([emoji,name],i)=>({id:"default-"+i,emoji,name,createdOn:"1970-01-01"})),quotes:DEFAULT_QUOTES.map(q=>({id:makeId("quote"),text:q[0],source:q[1]})),settings:{backgroundMode:"solid",backgroundColor:"#bbbbbb",gradientColor:"#102b49",gradientAngle:"135deg"},pomodoroStats:{rounds:0,totalSeconds:0},notes:""};save();globalNotes.value="";selected=keyDate(new Date());weekOffset=0;render()}};
 
 // Navegación entre el panel principal y Ajustes.
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
