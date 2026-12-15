@@ -46,10 +46,6 @@ body{
           data-view="dashboard">Inicio</button>
         <button class="btn tab" type="button" data-view="settings">⚙️
           Ajustes</button>
-        <button class="btn tab" type="button"
-        onclick="window.location.href='https://fortissicutleo.com/index.html'">
-    ← Volver
-</button>
       </nav>
       <div id="dashboardView">
         <section class="hero"><div><p> 🗓️ Cada hábito completado suma lo
@@ -201,16 +197,30 @@ body{
 const DEFAULT_HABITS=[["📚","Estudiar"],["💪","Entrenar fuerza"],["🧘","Meditar"],["🤸","Estirar"],["📖","Leer"],["🙏","Rezar"],["🏃","Correr"],["🎯","Tiro en Seco"]];
 const DEFAULT_QUOTES=[];
 const KEY="tiroEvolutionBlueV1";
-// Almacenamiento independiente para los botones personalizados: evita que una
-// actualización/migración del resto de datos sobrescriba la lista de hábitos.
+const BACKUP_KEY=KEY+"_backup";
 const HABITS_KEY=KEY+"_habits";
+
+function safeParse(raw){
+  if(!raw)return null;
+  try{return JSON.parse(raw)}catch(error){return null}
+}
 function read(){
   try{
-    const stored=JSON.parse(localStorage.getItem(KEY))||{days:{},challenges:[]};
-    const savedHabits=JSON.parse(localStorage.getItem(HABITS_KEY));
-    if(Array.isArray(savedHabits))stored.habits=savedHabits;
-    return stored;
-  }catch{return {days:{},challenges:[]}}
+    const primary=safeParse(localStorage.getItem(KEY));
+    if(primary && typeof primary==="object")return primary;
+    const backup=safeParse(localStorage.getItem(BACKUP_KEY));
+    if(backup && typeof backup==="object"){
+      console.warn("Datos recuperados desde la copia de seguridad local.");
+      return backup;
+    }
+    const legacy=safeParse(localStorage.getItem(HABITS_KEY));
+    const initial={days:{},challenges:[]};
+    if(Array.isArray(legacy))initial.habits=legacy;
+    return initial;
+  }catch(error){
+    console.error("No se pudieron leer los datos locales:",error);
+    return {days:{},challenges:[]};
+  }
 }
 let db=read(),selected=keyDate(new Date()),monthMode=false,weekOffset=0,timerId=null,remaining=1500,editingHabitId=null;
 function makeId(prefix="habit"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7)}
@@ -272,25 +282,31 @@ function normalizeDb(){
 }
 normalizeDb();
 function save(){
-  const serialized=JSON.stringify(db);
-  const habitsSerialized=JSON.stringify(db.habits||[]);
-  // Guardado redundante: el estado completo y la lista de botones por separado.
   try{
-    localStorage.setItem(KEY,serialized);
-    localStorage.setItem(HABITS_KEY,habitsSerialized);
-    // Verificación de lectura: evita mostrar un guardado que el navegador no confirmó.
-    const mainCheck=JSON.parse(localStorage.getItem(KEY)||"null");
-    const habitsCheck=JSON.parse(localStorage.getItem(HABITS_KEY)||"null");
-    if(!mainCheck||!Array.isArray(habitsCheck)||habitsCheck.length!==(db.habits||[]).length){
-      throw new Error("El navegador no ha confirmado el guardado.");
+    const serialized=JSON.stringify(db);
+    if(!serialized || serialized==="{}")throw new Error("Los datos no son válidos.");
+    const previous=localStorage.getItem(KEY);
+    if(previous){
+      const validPrevious=safeParse(previous);
+      if(validPrevious && typeof validPrevious==="object"){
+        try{localStorage.setItem(BACKUP_KEY,previous)}catch(e){console.warn("No se pudo actualizar la copia secundaria:",e)}
+      }
     }
-    localStorage.setItem(KEY+"_savedAt",String(Date.now()));
+    localStorage.setItem(KEY,serialized);
+    if(localStorage.getItem(KEY)!==serialized)throw new Error("Falló la verificación del guardado.");
+    // Clave secundaria por compatibilidad con versiones anteriores.
+    try{localStorage.setItem(HABITS_KEY,JSON.stringify(db.habits||[]))}catch(e){console.warn("La base principal está guardada; no se pudo actualizar la clave antigua de hábitos.",e)}
+    try{localStorage.setItem(KEY+"_savedAt",String(Date.now()))}catch(e){}
+    const status=document.getElementById("saveStatus");
+    if(status)status.textContent="Guardado correctamente";
+    return true;
   }catch(error){
     console.error("Error guardando la aplicación:",error);
-    throw new Error("No se pudo guardar en este navegador. Comprueba que no estás en modo privado y que has abierto la aplicación desde su dirección HTTPS.");
+    const status=document.getElementById("saveStatus");
+    if(status)status.textContent="Error al guardar";
+    throw new Error("No se han podido guardar los cambios. No borres los datos del navegador. Comprueba el espacio disponible y que estás usando la misma dirección HTTPS.");
   }
 }
-try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(HABITS_KEY,JSON.stringify(db.habits||[]));}catch(e){console.warn("No se pudieron inicializar los datos guardados:",e)}
 function keyDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function fromKey(k){let [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
 function label(d,opt={weekday:"short",day:"numeric"}){return new Intl.DateTimeFormat("es-ES",opt).format(d)}
@@ -463,17 +479,22 @@ function playEndSound(){
   }catch(e){}
 }
 document.getElementById("startTimer").onclick=()=>{
-  if(timerId){stopTimer();document.getElementById("timerStatus").textContent="Temporizador pausado.";return}
+  if(timerId){stopTimer();db.timerRemaining=remaining;save();document.getElementById("timerStatus").textContent="Temporizador pausado.";return}
   if(remaining<=0)remaining=Math.max(1,Math.min(180,+document.getElementById("minutes").value||25))*60;
   document.getElementById("timerStatus").textContent="Sesión en marcha.";
   document.getElementById("startTimer").textContent="Pausar";
+  let timerSaveCounter=0;
   timerId=setInterval(()=>{
     remaining--;showClock();
+    timerSaveCounter++;
+    if(timerSaveCounter>=5){db.timerRemaining=remaining;try{save()}catch(error){}timerSaveCounter=0;}
     if(remaining<=0){
       stopTimer();
       const completedMinutes=Math.max(1,Math.min(180,+document.getElementById("minutes").value||25));
       db.pomodoroStats.rounds++;
       db.pomodoroStats.totalSeconds+=completedMinutes*60;
+      db.timerRemaining=0;
+      remaining=0;showClock();
       save();renderTimerStats();playEndSound();
       document.getElementById("timerStatus").textContent="¡Ronda completada! Tómate un descanso.";
       if("Notification"in window&&Notification.permission==="granted")new Notification("TIRO · Temporizador",{body:"Sesión completada."});
@@ -483,10 +504,11 @@ document.getElementById("startTimer").onclick=()=>{
 };
 document.getElementById("resetTimer").onclick=()=>{
   stopTimer();remaining=Math.max(1,Math.min(180,+document.getElementById("minutes").value||25))*60;
+  db.timerRemaining=remaining;save();
   showClock();document.getElementById("timerStatus").textContent="Temporizador reiniciado.";document.title="Honor · PAX · Patrio";
 };
 document.getElementById("minutes").onchange=()=>{
-  stopTimer();remaining=Math.max(1,Math.min(180,+document.getElementById("minutes").value||25))*60;showClock();
+  stopTimer();remaining=Math.max(1,Math.min(180,+document.getElementById("minutes").value||25))*60;db.timerRemaining=remaining;save();showClock();
 };
 document.getElementById("resetTimerStats").onclick=()=>{
   if(confirm("¿Reiniciar a cero las rondas y el tiempo total de enfoque?")){
@@ -506,25 +528,16 @@ document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b===button));
   if(settings){renderQuoteAdmin();syncAppearanceControls()}
 }));
-// El botón Volver navega a la página principal del sitio.
-// La navegación también funciona en móviles y no depende de data-view ni de src.
-// En móviles, al volver a la pestaña o reabrir la página, recupera los botones guardados.
-function refreshSavedHabits(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(HABITS_KEY)||"null");
-    if(Array.isArray(saved)){
-      const current=JSON.stringify(db.habits||[]);
-      if(JSON.stringify(saved)!==current){
-        db.habits=saved.map((h,i)=>({id:String(h.id||"habit-"+i),emoji:String(h.emoji||"⭐"),name:String(h.name||"Hábito"),createdOn:String(h.createdOn||"1970-01-01")}));
-        normalizeDb();render();
-      }
-    }
-  }catch(error){console.warn("No se pudieron actualizar los botones guardados:",error)}
-}
-window.addEventListener("pageshow",refreshSavedHabits);
-window.addEventListener("focus",refreshSavedHabits);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSavedHabits()});
-window.addEventListener("storage",event=>{if(event.key===HABITS_KEY||event.key===KEY)refreshSavedHabits()});
+// Guardado defensivo al abandonar la página o enviarla a segundo plano.
+window.addEventListener("pagehide",()=>{try{save()}catch(error){console.error(error)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){try{save()}catch(error){console.error(error)}}});
+window.addEventListener("beforeunload",()=>{try{save()}catch(error){console.error(error)}});
+window.addEventListener("storage",event=>{
+  if(event.key===KEY && event.newValue){
+    const status=document.getElementById("saveStatus");
+    if(status)status.textContent="Cambios en otra pestaña: recarga para verlos";
+  }
+});
 
 function backgroundCss(settings){
   if(settings.backgroundMode==="gradient"){
@@ -630,5 +643,6 @@ document.getElementById("deleteAllQuotes").onclick=()=>{
   db.quotes=[];selectedQuoteIds.clear();save();renderQuoteAdmin();showQuote();
 };
 
+if(!localStorage.getItem(KEY)){try{save()}catch(error){console.warn(error)}}
 applyAppearance();syncAppearanceControls();render();showClock();renderTimerStats();
 </script></body></html>
